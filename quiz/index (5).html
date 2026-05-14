@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>QuizCortex | Premium Quiz Arena</title>
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #f5f7fe 0%, #eef2fa 100%);
+      min-height: 100vh;
+    }
+
+    /* ========== WHITE THEME GLASS ========== */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      border-radius: 2rem;
+      border: 1px solid rgba(139, 92, 246, 0.2);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05), 0 0 0 1px rgba(255,255,255,0.5);
+      transition: transform 0.2s ease, box-shadow 0.2s;
+    }
+
+    .glass-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 20px 35px rgba(139, 92, 246, 0.1), 0 0 0 1px rgba(139, 92, 246, 0.3);
+    }
+
+    .neon-btn {
+      background: linear-gradient(95deg, #8b5cf6, #6366f1);
+      border: none;
+      padding: 0.9rem 2rem;
+      border-radius: 3rem;
+      font-weight: 700;
+      font-size: 1rem;
+      color: white;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+    }
+
+    .neon-btn:hover {
+      transform: scale(1.02);
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+    }
+
+    .neon-outline {
+      background: transparent;
+      border: 1.5px solid #8b5cf6;
+      color: #6d28d9;
+      padding: 0.7rem 1.5rem;
+      border-radius: 2rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .neon-outline:hover {
+      background: rgba(139, 92, 246, 0.1);
+      border-color: #6366f1;
+      box-shadow: 0 0 12px rgba(139, 92, 246, 0.3);
+    }
+
+    .app-wrapper {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 270px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      border-right: 1px solid rgba(139, 92, 246, 0.2);
+      padding: 2rem 1rem;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      box-shadow: 2px 0 15px rgba(0, 0, 0, 0.02);
+    }
+
+    .sidebar-logo {
+      font-size: 2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #8b5cf6, #6366f1);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.9rem 1.5rem;
+      margin: 0.5rem 0;
+      border-radius: 1.5rem;
+      color: #1e1b4b;
+      text-decoration: none;
+      transition: 0.2s;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .nav-item i {
+      width: 1.8rem;
+      color: #8b5cf6;
+    }
+
+    .nav-item.active, .nav-item:hover {
+      background: linear-gradient(95deg, #f3e8ff, #ede9fe);
+      color: #5b21b6;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+    }
+
+    .logout-btn {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid #f87171;
+      color: #dc2626;
+      width: 100%;
+      padding: 0.8rem;
+      border-radius: 2rem;
+      cursor: pointer;
+      transition: 0.2s;
+      font-weight: 600;
+    }
+
+    .logout-btn:hover {
+      background: rgba(239, 68, 68, 0.2);
+    }
+
+    .main-content {
+      flex: 1;
+      padding: 2rem;
+      overflow-y: auto;
+    }
+
+    .page {
+      display: none;
+      animation: fadeInUp 0.4s ease;
+    }
+
+    .active-page {
+      display: block;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px);}
+      to { opacity: 1; transform: translateY(0);}
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1.5rem;
+      margin: 2rem 0;
+    }
+    .stat-card { padding: 1.5rem; text-align: center; background: white; }
+    .stat-card i { font-size: 2rem; color: #8b5cf6; margin-bottom: 0.5rem; }
+    .stat-card h3 { color: #1e1b4b; margin: 0.5rem 0; }
+    .stat-card p { font-size: 1.8rem; font-weight: 800; color: #5b21b6; }
+
+    .dashboard-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin: 2rem 0;
+    }
+    .circular-chart { position: relative; width: 180px; margin: auto; }
+    .chart-label { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 2rem; font-weight: bold; color: #6d28d9;}
+
+    .weekly-bars { display: flex; justify-content: space-around; align-items: flex-end; gap: 10px; height: 140px; margin-top: 1rem;}
+    .weekly-bars div { text-align: center; width: 100%;}
+    .bar { background: linear-gradient(to top, #a78bfa, #818cf8); width: 100%; border-radius: 12px 12px 4px 4px; transition: height 0.3s;}
+
+    .subjects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1.8rem;
+      margin-top: 2rem;
+    }
+    .subject-card {
+      background: white;
+      padding: 2rem 1rem;
+      text-align: center;
+      border-radius: 1.8rem;
+      cursor: pointer;
+      transition: all 0.25s;
+      border: 1px solid #e0e7ff;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+    }
+    .subject-card:hover { border-color: #a78bfa; transform: translateY(-5px); box-shadow: 0 15px 30px rgba(139,92,246,0.1);}
+
+    .quiz-container { max-width: 750px; margin: 2rem auto; padding: 1rem;}
+    .progress-area { margin: 1rem 0;}
+    .quiz-progress-fill { width: 0%; height: 100%; background: linear-gradient(90deg,#a78bfa,#6366f1); border-radius: 20px; transition: width 0.2s;}
+    .options-grid { display: flex; flex-direction: column; gap: 1rem; margin: 2rem 0;}
+    .option {
+      background: #f8fafc;
+      padding: 1rem;
+      border-radius: 3rem;
+      cursor: pointer;
+      transition: 0.1s;
+      border: 1px solid #e2e8f0;
+      font-weight: 500;
+      color: #1e1b4b;
+    }
+    .option.correct-highlight { background: #10b981; color: white; border-color: #34d399; box-shadow: 0 0 12px #10b981;}
+    .option.wrong-highlight { background: #ef4444; color: white; }
+    .quiz-nav { display: flex; justify-content: space-between; margin-top: 2rem;}
+
+    .result-wrapper { max-width: 700px; margin: 3rem auto; padding: 2rem; text-align: center; background: white;}
+    .circular-percent { position: relative; width: 200px; margin: 1rem auto;}
+    .stats-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2rem; margin: 2rem 0;}
+    .stat-box { background: #f1f5f9; padding: 0.6rem 1.2rem; border-radius: 2rem; font-weight: 600; color: #1e1b4b;}
+
+    .leaderboard-list { display: flex; flex-direction: column; gap: 1rem; margin-top: 2rem; }
+    .rank-card { background: white; padding: 1rem 1.5rem; border-radius: 2rem; display: flex; justify-content: space-between; align-items: center; border-left: 5px solid #8b5cf6; box-shadow: 0 2px 8px rgba(0,0,0,0.03);}
+
+    .profile-card { max-width: 600px; margin: 2rem auto; padding: 2rem; background: white;}
+    .edit-input { background: #f8fafc; border: 1px solid #c7d2fe; padding: 0.5rem; border-radius: 2rem; color: #1e1b4b; width: 100%; margin-top: 0.5rem;}
+
+    @media (max-width: 780px) {
+      .sidebar { width: 80px; padding: 1rem 0.5rem; }
+      .sidebar .nav-item span { display: none; }
+      .sidebar-logo { font-size: 1.4rem; }
+      .dashboard-row { grid-template-columns: 1fr; }
+    }
+
+    .confetti-canvas { position: fixed; top:0; left:0; pointer-events: none; width:100%; height:100%; z-index: 999;}
+    .hero-glow-text { background: linear-gradient(135deg, #8b5cf6, #6366f1); -webkit-background-clip: text; background-clip: text; color: transparent;}
+    .page-title { color: #1e1b4b; margin-bottom: 1.5rem; font-size: 1.8rem; }
+    .history-list div { padding: 0.75rem; background: #f8fafc; margin: 0.5rem 0; border-radius: 1rem; color: #4c1d95; }
+    .question-counter { text-align: right; margin-top: 0.5rem; font-weight: 600; color: #6d28d9; }
+    .quiz-timer { font-weight: 700; background: #ede9fe; padding: 0.3rem 1rem; border-radius: 2rem; }
+    h2#questionText { color: #1e1b4b; }
+  </style>
+</head>
+<body>
+
+<div class="app-wrapper">
+  <aside class="sidebar">
+    <div class="sidebar-logo">⚡ QuizCortex</div>
+    <nav class="sidebar-nav">
+      <div class="nav-item" data-nav="dashboard"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></div>
+      <div class="nav-item" data-nav="subjects"><i class="fas fa-layer-group"></i><span>Subjects</span></div>
+      <div class="nav-item" data-nav="profile"><i class="fas fa-user"></i><span>Profile</span></div>
+      <div class="nav-item" data-nav="leaderboard"><i class="fas fa-trophy"></i><span>Leaderboard</span></div>
+    </nav>
+    <div class="sidebar-footer">
+      <button id="globalLogout" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Exit</button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div id="loginPage" class="page">
+      <div class="glass-card" style="max-width: 480px; margin: 10vh auto; padding: 2.5rem; text-align: center; background: white;">
+        <div style="font-size: 3rem; font-weight:800; background: linear-gradient(135deg, #8b5cf6, #6366f1); -webkit-background-clip: text; background-clip: text; color: transparent;">⚡ QuizCortex</div>
+        <p style="color:#4c1d95; margin-bottom: 2rem; font-weight: 500;">next‑gen competitive edge</p>
+        <form id="loginForm">
+          <div style="margin-bottom:1rem; text-align:left;">
+            <label style="font-weight:600; color:#1e1b4b;"><i class="fas fa-user"></i> Username</label>
+            <input type="text" id="loginUsername" style="width:100%; padding:1rem; background:#f8fafc; border:1px solid #c7d2fe; border-radius:2rem; color:#1e1b4b; margin-top:0.5rem;" required>
+          </div>
+          <div style="margin-bottom:1.5rem; text-align:left;">
+            <label style="font-weight:600; color:#1e1b4b;"><i class="fas fa-key"></i> Password</label>
+            <input type="password" id="loginPassword" style="width:100%; padding:1rem; background:#f8fafc; border:1px solid #c7d2fe; border-radius:2rem; color:#1e1b4b; margin-top:0.5rem;">
+          </div>
+          <button type="submit" class="neon-btn" style="width:100%;">Launch Arena <i class="fas fa-arrow-right"></i></button>
+          <div id="loginErrorMsg" style="color:#dc2626; margin-top:1rem;"></div>
+        </form>
+      </div>
+    </div>
+
+    <div id="dashboardPage" class="page">
+      <div class="glass-card" style="padding: 2rem; margin-bottom: 2rem; background: white;">
+        <h1 style="color:#1e1b4b;">Welcome, <span id="dashUsername" class="hero-glow-text"></span></h1>
+        <p style="color:#4c1d95;">ready to dominate the leaderboard?</p>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card glass-card"><i class="fas fa-star-of-life"></i><h3>XP Points</h3><p id="xpPoints">0</p></div>
+        <div class="stat-card glass-card"><i class="fas fa-crown"></i><h3>Level</h3><p id="level">1</p></div>
+        <div class="stat-card glass-card"><i class="fas fa-fire"></i><h3>Quiz Streak</h3><p id="streak">0</p></div>
+        <div class="stat-card glass-card"><i class="fas fa-chart-line"></i><h3>Accuracy</h3><p id="dashAccuracy">0%</p></div>
+      </div>
+      <div class="dashboard-row">
+        <div class="circular-card glass-card" style="padding:1.5rem; text-align:center; background:white;"><h3 style="color:#1e1b4b;"><i class="fas fa-chart-pie"></i> Progress</h3>
+          <div class="circular-chart"><canvas id="progressChartCanvas" width="180" height="180"></canvas><div class="chart-label"><span id="completionPercent">0</span>%</div></div>
+        </div>
+        <div class="weekly-card glass-card" style="padding:1.5rem; background:white;"><h3 style="color:#1e1b4b;"><i class="fas fa-calendar-week"></i> Weekly Activity</h3>
+          <div class="weekly-bars"><div><span>M</span><div class="bar" style="height: 55px;"></div></div><div><span>T</span><div class="bar" style="height: 42px;"></div></div><div><span>W</span><div class="bar" style="height: 78px;"></div></div><div><span>T</span><div class="bar" style="height: 64px;"></div></div><div><span>F</span><div class="bar" style="height: 90px;"></div></div><div><span>S</span><div class="bar" style="height: 48px;"></div></div></div>
+        </div>
+      </div>
+      <div class="history-card glass-card" style="padding:1.5rem; background:white;"><h3 style="color:#1e1b4b;"><i class="fas fa-history"></i> Recent Quizzes</h3><div id="recentHistoryList" style="margin-top:1rem;"></div></div>
+    </div>
+
+    <div id="subjectsPage" class="page"><h1 class="page-title"><i class="fas fa-brain"></i> Choose your arena</h1><div id="subjectsGrid" class="subjects-grid"></div></div>
+
+    <div id="quizPage" class="page"><div class="quiz-container glass-card" style="padding:1.8rem; background:white;"><div style="display:flex; justify-content:space-between; margin-bottom:1rem;"><div style="font-weight:600; color:#5b21b6;"><i class="fas fa-layer-group"></i> Subject: <span id="quizSubject"></span></div><div class="quiz-timer"><i class="fas fa-hourglass-half"></i> <span id="timerDisplay">00:15</span></div></div><div class="progress-area"><div style="background:#e2e8f0; height:12px; border-radius:20px;"><div id="quizProgressBar" class="quiz-progress-fill" style="height:12px;"></div></div><div class="question-counter"><span id="currentQNum">1</span>/<span id="totalQNum">10</span></div></div><h2 id="questionText" style="margin:1rem 0; font-size:1.4rem;"></h2><div id="optionsContainer" class="options-grid"></div><div class="quiz-nav"><button id="prevBtn" class="neon-outline"><i class="fas fa-chevron-left"></i> Previous</button><button id="nextBtn" class="neon-btn">Next <i class="fas fa-chevron-right"></i></button></div></div></div>
+
+    <div id="resultPage" class="page"><div class="result-wrapper glass-card"><div style="font-size:1.8rem; color:#8b5cf6;"><i class="fas fa-trophy"></i> Score Reveal</div><div class="circular-percent"><canvas id="resultChartCanvas" width="200" height="200"></canvas><div class="percent-text" style="position:relative; top:-85px; font-size:2rem; font-weight:800; color:#6d28d9;"><span id="finalPercent">0</span>%</div></div><div class="stats-row"><div class="stat-box"><i class="fas fa-check-circle"></i> Correct: <span id="correctCount">0</span></div><div class="stat-box"><i class="fas fa-times-circle"></i> Wrong: <span id="wrongCount">0</span></div><div class="stat-box"><i class="fas fa-stopwatch"></i> Time: <span id="timeTaken">0</span>s</div><div class="stat-box"><i class="fas fa-bullseye"></i> Accuracy: <span id="accuracyResult">0</span>%</div></div><div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;"><button id="restartQuizBtn" class="neon-btn"><i class="fas fa-redo-alt"></i> Restart</button><button id="homeFromResult" class="neon-outline"><i class="fas fa-home"></i> Dashboard</button></div></div><div id="confettiLayer" class="confetti-canvas"></div></div>
+
+    <div id="profilePage" class="page"><div class="profile-card glass-card"><div style="font-size:4rem; text-align:center; color:#8b5cf6;"><i class="fas fa-user-circle"></i></div><div><label style="font-weight:600;">Username: <input type="text" id="editUsername" class="edit-input"></label><p><i class="fas fa-trophy"></i> Highest Score: <span id="profileHighscore">0</span>%</p><p><i class="fas fa-book"></i> Subjects Completed: <span id="subjectsCompleted">0</span></p><p><i class="fas fa-percent"></i> Accuracy: <span id="profileAccuracy">0</span>%</p><p><i class="fas fa-chart-simple"></i> Total Quizzes: <span id="totalQuizzes">0</span></p><p><i class="fas fa-gem"></i> XP: <span id="profileXP">0</span></p><p><i class="fas fa-ranking-star"></i> Rank: <span id="profileRank">—</span></p><button id="saveProfileBtn" class="neon-btn" style="margin-top:1rem;">Save Changes</button></div></div></div>
+
+    <div id="leaderboardPage" class="page"><h1 class="page-title"><i class="fas fa-ranking-star"></i> Global Leaderboard</h1><div id="leaderboardList" class="leaderboard-list"></div></div>
+  </main>
+</div>
+
+<script>
+  // ==================== 60+ UNIQUE QUESTIONS ====================
+  const QUESTION_BANK = {
+    HTML: [
+      { text: "What does HTML stand for?", options: ["Hyper Text Markup Language", "High Tech Modern Language", "Hyper Transfer Markup", "Home Tool Markup"], correct: 0, explanation: "HyperText Markup Language" },
+      { text: "Which tag creates a hyperlink?", options: ["<a>", "<link>", "<href>", "<url>"], correct: 0, explanation: "Anchor tag <a>" },
+      { text: "What is the correct HTML element for inserting a line break?", options: ["<br>", "<lb>", "<break>", "<hr>"], correct: 0, explanation: "<br> tag" },
+      { text: "Which attribute specifies an alternate text for an image?", options: ["alt", "title", "src", "href"], correct: 0, explanation: "alt attribute for accessibility" },
+      { text: "What does CSS stand for?", options: ["Creative Style Sheets", "Computer Style Sheets", "Cascading Style Sheets", "Colorful Style Sheets"], correct: 2, explanation: "Cascading Style Sheets" },
+      { text: "Which HTML element defines the title of a document?", options: ["<title>", "<head>", "<meta>", "<header>"], correct: 0, explanation: "<title> appears in browser tab" },
+      { text: "Which tag is used for unordered list?", options: ["<ul>", "<ol>", "<li>", "<list>"], correct: 0, explanation: "Unordered List" },
+      { text: "What is the purpose of the <head> tag?", options: ["Metadata container", "Main content", "Footer content", "Navigation"], correct: 0, explanation: "Contains metadata, title, links" },
+      { text: "Which input type creates a checkbox?", options: ["checkbox", "radio", "toggle", "option"], correct: 0, explanation: "type='checkbox'" },
+      { text: "What is the correct doctype for HTML5?", options: ["<!DOCTYPE html>", "<!DOCTYPE HTML5>", "<!DOCTYPE>", "<!DOCTYPE html PUBLIC>"], correct: 0, explanation: "Standard HTML5 doctype" }
+    ],
+    CSS: [
+      { text: "Which CSS property changes text color?", options: ["color", "text-color", "font-color", "bgcolor"], correct: 0, explanation: "color property" },
+      { text: "How do you select an element with id 'header'?", options: ["#header", ".header", "header", "*header"], correct: 0, explanation: "#id selector" },
+      { text: "Which property controls the spacing between letters?", options: ["letter-spacing", "word-spacing", "font-spacing", "text-space"], correct: 0, explanation: "letter-spacing" },
+      { text: "What does 'display: flex' do?", options: ["Enables flexbox", "Hides element", "Creates grid", "Makes inline"], correct: 0, explanation: "Flexbox layout" },
+      { text: "Which property adds shadow to text?", options: ["text-shadow", "box-shadow", "font-shadow", "shadow"], correct: 0, explanation: "text-shadow" },
+      { text: "What is the default position value?", options: ["static", "relative", "absolute", "fixed"], correct: 0, explanation: "static positioning" },
+      { text: "How to make rounded corners?", options: ["border-radius", "corner-radius", "border-round", "radius"], correct: 0, explanation: "border-radius property" },
+      { text: "Which unit is relative to viewport width?", options: ["vw", "px", "em", "rem"], correct: 0, explanation: "Viewport width" },
+      { text: "What does 'z-index' control?", options: ["Stack order", "Zoom level", "Size", "Opacity"], correct: 0, explanation: "Vertical stacking order" },
+      { text: "Which property creates a gradient background?", options: ["background-image", "gradient", "background-gradient", "color-gradient"], correct: 0, explanation: "linear-gradient or radial-gradient" }
+    ],
+    JavaScript: [
+      { text: "How do you declare a variable in JS?", options: ["var", "let", "const", "All of them"], correct: 3, explanation: "var, let, const" },
+      { text: "Which symbol is used for single-line comments?", options: ["//", "#", "/*", "<!--"], correct: 0, explanation: "// for single line" },
+      { text: "What does 'typeof' operator return?", options: ["Data type", "Value", "Variable name", "Function code"], correct: 0, explanation: "Returns type of operand" },
+      { text: "Which method converts JSON to object?", options: ["JSON.parse()", "JSON.stringify()", "JSON.convert()", "JSON.object()"], correct: 0, explanation: "Parses JSON string" },
+      { text: "What is the output of '3 + 2 + '7'?'", options: ["57", "327", "12", "5"], correct: 0, explanation: "Number addition then string concatenation" },
+      { text: "Which function prints to console?", options: ["console.log()", "print()", "log()", "console.write()"], correct: 0, explanation: "console.log()" },
+      { text: "What does '=== ' compare?", options: ["Value and type", "Only value", "Only type", "Reference"], correct: 0, explanation: "Strict equality" },
+      { text: "How to create an array?", options: ["[]", "{}", "()", "<>"], correct: 0, explanation: "Square brackets" },
+      { text: "Which keyword defines a class?", options: ["class", "object", "function", "struct"], correct: 0, explanation: "ES6 class keyword" },
+      { text: "What does 'map()' do?", options: ["Transform each element", "Filter array", "Reduce values", "Find element"], correct: 0, explanation: "Creates new array with transformed elements" }
+    ],
+    Python: [
+      { text: "Which keyword defines a function?", options: ["def", "func", "define", "function"], correct: 0, explanation: "def keyword" },
+      { text: "How do you create a list?", options: ["[]", "{}", "()", "<>"], correct: 0, explanation: "Square brackets for list" },
+      { text: "What is the output of print(2**3)?", options: ["8", "6", "9", "5"], correct: 0, explanation: "Exponent operator" },
+      { text: "Which is used for comments?", options: ["#", "//", "/*", "<!--"], correct: 0, explanation: "# for single line comments" },
+      { text: "What does 'len()' do?", options: ["Returns length", "Creates list", "Converts string", "Deletes item"], correct: 0, explanation: "Length of object" },
+      { text: "How to import a module?", options: ["import", "include", "using", "require"], correct: 0, explanation: "import module_name" },
+      { text: "What is a dictionary?", options: ["Key-value pairs", "List of items", "Tuple", "Set"], correct: 0, explanation: "{} with key:value" },
+      { text: "Which loop runs for each item?", options: ["for", "while", "do-while", "foreach"], correct: 0, explanation: "for loop iterates" },
+      { text: "What does 'range(5)' produce?", options: ["0,1,2,3,4", "1,2,3,4,5", "0-5", "1-4"], correct: 0, explanation: "Starts from 0" },
+      { text: "What is the output of 'Hello' * 2?", options: ["HelloHello", "Hello2", "Error", "HHeelllloo"], correct: 0, explanation: "String repetition" }
+    ],
+    Java: [
+      { text: "Which is the entry point of a Java program?", options: ["main()", "run()", "start()", "init()"], correct: 0, explanation: "public static void main" },
+      { text: "What does 'public' mean?", options: ["Accessible everywhere", "Only in class", "Only in package", "Only subclass"], correct: 0, explanation: "Public access modifier" },
+      { text: "Which keyword creates an object?", options: ["new", "create", "object", "instance"], correct: 0, explanation: "new keyword" },
+      { text: "What is inheritance?", options: ["Deriving new class", "Hiding data", "Multiple methods", "Same name"], correct: 0, explanation: "IS-A relationship" },
+      { text: "What is a constructor?", options: ["Initializes object", "Destroys object", "Creates method", "Returns value"], correct: 0, explanation: "Same name as class" },
+      { text: "Which package is imported by default?", options: ["java.lang", "java.util", "java.io", "java.awt"], correct: 0, explanation: "java.lang automatically" },
+      { text: "What does 'final' keyword do?", options: ["Prevents modification", "Creates constant", "Both A & B", "None"], correct: 2, explanation: "Final variable = constant" },
+      { text: "What is polymorphism?", options: ["Many forms", "Single form", "Data hiding", "Encapsulation"], correct: 0, explanation: "Method overloading/overriding" },
+      { text: "Which loop guarantees at least one execution?", options: ["do-while", "while", "for", "foreach"], correct: 0, explanation: "do-while runs once minimum" },
+      { text: "What is an interface?", options: ["Abstract methods", "Concrete class", "Object", "Variable"], correct: 0, explanation: "Contract for classes" }
+    ],
+    "C++": [
+      { text: "Which operator allocates memory?", options: ["new", "malloc", "alloc", "create"], correct: 0, explanation: "new operator in C++" },
+      { text: "What is a reference variable?", options: ["Alias to variable", "Pointer", "Constant", "Array"], correct: 0, explanation: "Reference is another name" },
+      { text: "What does 'cout' stand for?", options: ["Console output", "Character out", "C output", "Console out"], correct: 0, explanation: "Standard output stream" },
+      { text: "Which header for input/output?", options: ["iostream", "stdio.h", "conio.h", "fstream"], correct: 0, explanation: "#include <iostream>" },
+      { text: "What is a class?", options: ["User-defined type", "Function", "Variable", "Loop"], correct: 0, explanation: "Blueprint for objects" },
+      { text: "What is polymorphism in C++?", options: ["Multiple forms", "Single form", "Data hiding", "Encapsulation"], correct: 0, explanation: "Virtual functions" },
+      { text: "Which keyword destroys object?", options: ["delete", "free", "remove", "clear"], correct: 0, explanation: "delete operator" },
+      { text: "What is the size of 'int' typically?", options: ["4 bytes", "2 bytes", "8 bytes", "1 byte"], correct: 0, explanation: "Usually 4 bytes on modern systems" },
+      { text: "What is a constructor?", options: ["Initializes object", "Destroys object", "Creates method", "Returns value"], correct: 0, explanation: "Same name as class" },
+      { text: "What does 'virtual' function do?", options: ["Enables runtime polymorphism", "Makes function static", "Hides function", "Inlines function"], correct: 0, explanation: "Virtual for overriding" }
+    ]
+  };
+
+  let currentUser = localStorage.getItem('currentUser');
+  let quizState = { subject: null, questions: [], currentIndex: 0, userAnswers: [], timer: null, timeLeft: 15, resultData: null };
+
+  function saveUsers(users) { localStorage.setItem('quizUsers', JSON.stringify(users)); }
+  function getUsers() { return JSON.parse(localStorage.getItem('quizUsers')) || {}; }
+  
+  function updateDashboardUI() { 
+    if(!currentUser) return; 
+    let u = getUsers()[currentUser]; 
+    if(u){ 
+      document.getElementById('xpPoints').innerText = u.totalXP||0; 
+      document.getElementById('level').innerText = u.level||1; 
+      document.getElementById('streak').innerText = u.streak||0; 
+      let acc = (u.accuracySum / (u.totalQuizzes||1)); 
+      document.getElementById('dashAccuracy').innerText = Math.round(acc)+'%'; 
+      document.getElementById('dashUsername').innerText = currentUser; 
+      let subsComp = u.subjectsCompleted?.length||0; 
+      let perc = (subsComp/6)*100; 
+      document.getElementById('completionPercent').innerText = Math.floor(perc); 
+      let canvas = document.getElementById('progressChartCanvas'); 
+      if(canvas){ let ctx = canvas.getContext('2d'); ctx.clearRect(0,0,180,180); ctx.beginPath(); ctx.arc(90,90,75,0,2*Math.PI); ctx.strokeStyle='#e2e8f0'; ctx.lineWidth=14; ctx.stroke(); ctx.beginPath(); ctx.arc(90,90,75,-Math.PI/2, (perc/100)*2*Math.PI - Math.PI/2); ctx.strokeStyle='#8b5cf6'; ctx.stroke(); } 
+      let recentDiv = document.getElementById('recentHistoryList'); 
+      if(recentDiv && u.recentQuizzes) recentDiv.innerHTML = u.recentQuizzes.slice(0,3).map(q=>`<div><i class='fas fa-scroll'></i> ${q.subject} - ${q.score}%</div>`).join('')||'<div>—</div>'; 
+    } 
+  }
+
+  function renderSubjects() { 
+    let grid = document.getElementById('subjectsGrid'); 
+    if(grid){ 
+      let subs = ['HTML','CSS','JavaScript','Python','Java','C++']; 
+      grid.innerHTML = subs.map(sub => `<div class="subject-card" data-sub="${sub}"><i class="fas fa-code fa-2x" style="color:#8b5cf6;"></i><h3 style="margin-top:0.8rem;">${sub}</h3><p style="color:#64748b;">10 MCQs</p></div>`).join(''); 
+      document.querySelectorAll('.subject-card').forEach(c => c.addEventListener('click', () => { 
+        let subject = c.dataset.sub; 
+        localStorage.setItem('quizSubject', subject); 
+        showPage('quizPage'); 
+        initQuiz(subject); 
+      })); 
+    } 
+  }
+
+  function initQuiz(subject) { 
+    let questions = [...QUESTION_BANK[subject]]; 
+    quizState = { subject, questions, currentIndex: 0, userAnswers: new Array(questions.length).fill(null), timer: null, timeLeft: 15, resultData: null }; 
+    document.getElementById('quizSubject').innerText = subject; 
+    document.getElementById('totalQNum').innerText = questions.length; 
+    loadQuizQuestion(); 
+  }
+
+  function loadQuizQuestion() { 
+    if(quizState.timer) clearInterval(quizState.timer); 
+    quizState.timeLeft = 15; 
+    updateTimerDisplay(); 
+    quizState.timer = setInterval(()=>{ 
+      quizState.timeLeft--; 
+      updateTimerDisplay(); 
+      if(quizState.timeLeft <= 0){ 
+        clearInterval(quizState.timer); 
+        if(quizState.userAnswers[quizState.currentIndex] === null) quizState.userAnswers[quizState.currentIndex] = -1; 
+        moveToNextQuestion(); 
+      } 
+    },1000); 
+    let q = quizState.questions[quizState.currentIndex]; 
+    document.getElementById('questionText').innerHTML = q.text; 
+    let optsDiv = document.getElementById('optionsContainer'); 
+    optsDiv.innerHTML = ''; 
+    q.options.forEach((opt, idx) => { 
+      let btn = document.createElement('div'); 
+      btn.className = 'option'; 
+      btn.innerHTML = `${String.fromCharCode(65+idx)}. ${opt}`; 
+      btn.onclick = () => { 
+        if(quizState.userAnswers[quizState.currentIndex] !== null) return; 
+        quizState.userAnswers[quizState.currentIndex] = idx; 
+        clearInterval(quizState.timer); 
+        document.querySelectorAll('.option').forEach(o=>o.classList.remove('correct-highlight','wrong-highlight')); 
+        if(idx === q.correct) btn.classList.add('correct-highlight'); 
+        else { btn.classList.add('wrong-highlight'); document.querySelectorAll('.option')[q.correct]?.classList.add('correct-highlight'); } 
+        setTimeout(()=> moveToNextQuestion(), 600); 
+      }; 
+      optsDiv.appendChild(btn); 
+    }); 
+    document.getElementById('currentQNum').innerText = quizState.currentIndex+1; 
+    let progress = (quizState.currentIndex / quizState.questions.length) * 100; 
+    document.getElementById('quizProgressBar').style.width = progress+'%'; 
+  }
+
+  function updateTimerDisplay() { 
+    let sec = quizState.timeLeft; 
+    document.getElementById('timerDisplay').innerHTML = `00:${sec<10?'0'+sec:sec}`; 
+  }
+  
+  function moveToNextQuestion() { 
+    if(quizState.currentIndex + 1 < quizState.questions.length){ 
+      quizState.currentIndex++; 
+      loadQuizQuestion(); 
+    } else { finishQuiz(); } 
+  }
+  
+  function finishQuiz(){ 
+    if(quizState.timer) clearInterval(quizState.timer); 
+    let correct = 0; 
+    quizState.userAnswers.forEach((ans,i)=>{ if(ans === quizState.questions[i].correct) correct++; }); 
+    let percent = Math.round((correct/quizState.questions.length)*100); 
+    let users = getUsers(); 
+    let u = users[currentUser] || { username: currentUser, totalXP:0, level:1, streak:0, subjectsCompleted:[], totalQuizzes:0, accuracySum:0, highestScore:0, recentQuizzes:[] }; 
+    let xpGain = percent * 5; 
+    u.totalXP = (u.totalXP||0) + xpGain; 
+    u.level = Math.floor(1 + u.totalXP/500); 
+    if(percent >= 70) u.streak = (u.streak||0)+1; else u.streak = 0; 
+    if(!u.subjectsCompleted.includes(quizState.subject)) u.subjectsCompleted.push(quizState.subject); 
+    u.totalQuizzes = (u.totalQuizzes||0)+1; 
+    u.accuracySum = (u.accuracySum||0)+percent; 
+    u.highestScore = Math.max(u.highestScore||0, percent); 
+    let recent = u.recentQuizzes||[]; 
+    recent.unshift({subject: quizState.subject, score: percent, date: new Date().toLocaleDateString()}); 
+    if(recent.length>5) recent.pop(); 
+    u.recentQuizzes = recent; 
+    users[currentUser]=u; 
+    saveUsers(users); 
+    quizState.resultData = { percent, correct, wrong: quizState.questions.length-correct, timeSpent: 60 - (quizState.timeLeft) }; 
+    showResultPage(); 
+  }
+
+  function showResultPage(){ 
+    showPage('resultPage'); 
+    let res = quizState.resultData; 
+    document.getElementById('finalPercent').innerText = res.percent; 
+    document.getElementById('correctCount').innerText = res.correct; 
+    document.getElementById('wrongCount').innerText = res.wrong; 
+    document.getElementById('accuracyResult').innerText = res.percent; 
+    document.getElementById('timeTaken').innerText = res.timeSpent||45; 
+    let ctx = document.getElementById('resultChartCanvas').getContext('2d'); 
+    let canvas = document.getElementById('resultChartCanvas'); 
+    canvas.width=200;canvas.height=200; 
+    let angle = (res.percent/100)*360; 
+    ctx.clearRect(0,0,200,200); 
+    ctx.beginPath(); ctx.arc(100,100,85,0,2*Math.PI); ctx.strokeStyle='#e2e8f0'; ctx.lineWidth=18; ctx.stroke(); 
+    ctx.beginPath(); ctx.arc(100,100,85,-Math.PI/2, (angle*Math.PI/180)-Math.PI/2); ctx.strokeStyle='#8b5cf6'; ctx.stroke(); 
+    if(res.percent === 100){ 
+      for(let i=0;i<100;i++){ let conf = document.createElement('div'); conf.style.position='absolute'; conf.style.width='10px'; conf.style.height='10px'; conf.style.background=`hsl(${Math.random()*360},70%,60%)`; conf.style.left=Math.random()*100+'%'; conf.style.animation='fall 2s linear forwards'; conf.style.borderRadius='50%'; document.getElementById('confettiLayer').appendChild(conf); setTimeout(()=>conf.remove(),2000); } 
+      alert('🏆 PERFECT SCORE! +200 XP BONUS 🎉'); 
+    } 
+  }
+  
+  function showPage(pageId) { 
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active-page')); 
+    document.getElementById(pageId).classList.add('active-page'); 
+    if(pageId==='dashboardPage') updateDashboardUI(); 
+    if(pageId==='subjectsPage') renderSubjects(); 
+    if(pageId==='leaderboardPage') renderLeaderboard(); 
+    if(pageId==='profilePage') renderProfile(); 
+  }
+  
+  function renderLeaderboard(){ 
+    let users = getUsers(); 
+    let list = Object.values(users).sort((a,b)=> (b.totalXP||0)-(a.totalXP||0)).slice(0,10); 
+    let container = document.getElementById('leaderboardList'); 
+    container.innerHTML = list.map((u,idx)=>`<div class="rank-card"><span style="font-weight:800;">#${idx+1}</span><span><i class="fas fa-user" style="color:#8b5cf6;"></i> ${u.username}</span><span>🏆 ${u.totalXP||0} XP</span><span>📊 ${Math.round((u.accuracySum/(u.totalQuizzes||1)))}%</span></div>`).join(''); 
+  }
+  
+  function renderProfile(){ 
+    let u = getUsers()[currentUser]; 
+    if(u){ 
+      document.getElementById('editUsername').value = u.username; 
+      document.getElementById('profileHighscore').innerText = u.highestScore||0; 
+      document.getElementById('subjectsCompleted').innerText = u.subjectsCompleted.length; 
+      document.getElementById('profileAccuracy').innerText = Math.round((u.accuracySum/(u.totalQuizzes||1)))+'%'; 
+      document.getElementById('totalQuizzes').innerText = u.totalQuizzes||0; 
+      document.getElementById('profileXP').innerText = u.totalXP||0; 
+      let all = Object.values(getUsers()); 
+      let rank = all.filter(usr=> (usr.totalXP||0) > (u.totalXP||0)).length +1; 
+      document.getElementById('profileRank').innerText = rank; 
+    } 
+  }
+
+  document.getElementById('loginForm')?.addEventListener('submit', (e)=>{ 
+    e.preventDefault(); 
+    let username = document.getElementById('loginUsername').value.trim(); 
+    if(!username) { document.getElementById('loginErrorMsg').innerText='Username required'; return; } 
+    let users = getUsers(); 
+    if(!users[username]) users[username] = { username, totalXP:0, level:1, streak:0, subjectsCompleted:[], totalQuizzes:0, accuracySum:0, highestScore:0, recentQuizzes:[] }; 
+    users[username].password = document.getElementById('loginPassword').value; 
+    saveUsers(users); 
+    localStorage.setItem('currentUser', username); 
+    currentUser = username; 
+    showPage('dashboardPage'); 
+    updateDashboardUI(); 
+  });
+  
+  document.getElementById('globalLogout')?.addEventListener('click',()=>{ localStorage.removeItem('currentUser'); currentUser=null; showPage('loginPage'); });
+  document.querySelectorAll('.nav-item').forEach(nav=>{ nav.addEventListener('click',()=>{ let pg = nav.dataset.nav; if(pg === 'dashboard') showPage('dashboardPage'); else if(pg === 'subjects') showPage('subjectsPage'); else if(pg === 'profile') showPage('profilePage'); else if(pg === 'leaderboard') showPage('leaderboardPage'); }); });
+  document.getElementById('nextBtn')?.addEventListener('click', moveToNextQuestion);
+  document.getElementById('prevBtn')?.addEventListener('click', ()=>{ if(quizState.currentIndex > 0){ quizState.currentIndex--; loadQuizQuestion(); } });
+  document.getElementById('restartQuizBtn')?.addEventListener('click',()=>{ showPage('subjectsPage'); });
+  document.getElementById('homeFromResult')?.addEventListener('click',()=>{ showPage('dashboardPage'); updateDashboardUI(); });
+  document.getElementById('saveProfileBtn')?.addEventListener('click',()=>{ let newName = document.getElementById('editUsername').value.trim(); if(newName && newName !== currentUser){ let users = getUsers(); let userData = {...users[currentUser]}; delete users[currentUser]; userData.username = newName; users[newName] = userData; saveUsers(users); localStorage.setItem('currentUser', newName); currentUser = newName; renderProfile(); updateDashboardUI(); alert('Profile updated!'); } });
+  
+  if(!currentUser) showPage('loginPage'); 
+  else { showPage('dashboardPage'); updateDashboardUI(); }
+</script>
+<style>@keyframes fall { 0% { transform: translateY(-10vh) rotate(0deg); opacity:1; } 100% { transform: translateY(100vh) rotate(720deg); opacity:0; } }</style>
+</body>
+</html>
